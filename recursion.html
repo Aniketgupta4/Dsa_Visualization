@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursion Visualizer | AlgoVisual Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --accent: #10b981;
+            --bg-body: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --footer-bg: #ffffff;
+            --border: rgba(0,0,0,0.06);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark-mode {
+            --bg-body: #020617;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --card-bg: #0f172a;
+            --footer-bg: #010409;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg-body); 
+            color: var(--text-main); 
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Modern Navbar --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(var(--bg-body), 0.8); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+
+        /* --- Hero Section --- */
+        .hero { padding: 140px 8% 40px; text-align: center; }
+        .hero h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); font-weight: 800; letter-spacing: -2px; }
+        .hero span { color: var(--primary); position: relative; }
+        .hero p { color: var(--text-muted); margin-top: 1rem; font-size: 1.1rem; max-width: 600px; margin-inline: auto; }
+
+        /* --- Main Visualizer Grid --- */
+        .main-grid {
+            max-width: 1300px; margin: 0 auto; padding: 0 5% 100px;
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; width: 100%;
+        }
+
+        .panel {
+            background: var(--card-bg); border-radius: 32px; padding: 40px;
+            border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.03);
+            display: flex; flex-direction: column;
+        }
+
+        /* --- Visualizer Area --- */
+        .stack-container {
+            flex: 1; min-height: 400px; background: rgba(99, 102, 241, 0.03);
+            border-radius: 24px; border: 2px dashed var(--border); margin-top: 25px;
+            display: flex; flex-direction: column-reverse; align-items: center;
+            padding: 20px; overflow-y: auto; gap: 10px;
+        }
+
+        .stack-item {
+            width: 100%; max-width: 400px; padding: 16px; 
+            background: var(--primary); color: white; border-radius: 16px;
+            text-align: center; font-family: 'JetBrains Mono', monospace;
+            font-weight: 600; box-shadow: 0 4px 12px var(--primary-glow);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } }
+
+        /* --- UI Components --- */
+        .input-box {
+            background: var(--bg-body); border: 1px solid var(--border);
+            padding: 12px 20px; border-radius: 14px; color: var(--text-main);
+            font-size: 1rem; width: 120px; font-weight: 700;
+        }
+
+        .btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 28px; border-radius: 14px; font-weight: 700;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: 0 8px 20px var(--primary-glow); }
+
+        .tab-group { display: flex; gap: 8px; background: rgba(0,0,0,0.05); padding: 5px; border-radius: 12px; }
+        .dark-mode .tab-group { background: rgba(255,255,255,0.05); }
+        .tab { padding: 8px 16px; border-radius: 10px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+        .tab.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        pre {
+            background: #010409; color: #79c0ff; padding: 25px;
+            border-radius: 20px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem; line-height: 1.6; margin-top: 20px; border: 1px solid var(--border);
+        }
+
+        /* --- RE-DESIGNED PREMIUM FOOTER --- */
+        footer { 
+            background: var(--footer-bg); 
+            border-top: 1px solid var(--border);
+            padding: 80px 8% 40px;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1300px;
+            margin: 0 auto 60px;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            max-width: 300px;
+        }
+
+        .footer-links h4 {
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 15px; }
+        
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .footer-links a:hover { color: var(--primary); }
+        .footer-links a::after {
+            content: ''; position: absolute; width: 0; height: 2px;
+            bottom: -4px; left: 0; background: var(--primary);
+            transition: var(--transition);
+        }
+        .footer-links a:hover::after { width: 100%; }
+
+        .footer-bottom {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-bottom b { color: var(--text-main); }
+
+        @media (max-width: 1000px) {
+            .main-grid, .footer-content { grid-template-columns: 1fr; }
+            .footer-brand { text-align: center; display: flex; flex-direction: column; align-items: center; }
+            .footer-links { text-align: center; }
+            .footer-bottom { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="./index.html" class="logo">⚡ ALGOVISUAL</a>
+        <button class="btn" onclick="toggleTheme()" style="padding: 8px 20px; border-radius: 50px;">🌗 Toggle</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Recursion <span>Visualizer</span></h1>
+        <p>A high-fidelity tool to trace recursive functions and the call stack in real-time.</p>
+    </header>
+
+    <div class="main-grid">
+        <div class="panel">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-weight: 800;">Execution Stack</h3>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="nVal" class="input-box" value="5" min="1" max="10">
+                    <button class="btn" onclick="start()">Run Simulation</button>
+                </div>
+            </div>
+            <div class="stack-container" id="stack">
+                </div>
+        </div>
+
+        <div class="panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <h3 style="font-weight: 800;">Logic</h3>
+                <div class="tab-group">
+                    <button class="tab active" onclick="setLang('cpp', this)">C++</button>
+                    <button class="tab" onclick="setLang('py', this)">Python</button>
+                </div>
+            </div>
+            <pre id="code">int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}</pre>
+            <div id="status" style="margin-top: 20px; padding: 15px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); color: var(--accent); font-weight: 700; text-align: center; font-size: 0.9rem;">
+                System Status: Ready
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="#" class="logo">⚡ ALGOVISUAL</a>
+                <p>Empowering engineers with visual logic. Master Data Structures and Algorithms through interactive simulations.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#">Algorithms</a></li>
+                    <li><a href="#">Data Structures</a></li>
+                    <li><a href="#">System Design</a></li>
+                </ul>
+            </div>
+            <div class="footer-col footer-links">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="https://linkedin.com/in/gupta-aniket5/" target="_blank">LinkedIn</a></li>
+                    <li><a href="#">GitHub Repo</a></li>
+                    <li><a href="#">Community</a></li>
+                </ul>
+            </div>
+            <div class="footer-col footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual Studio. Designed for Excellence.</p>
+            <p>Built with ❤️ by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        async function start() {
+            const n = document.getElementById('nVal').value;
+            const stack = document.getElementById('stack');
+            const status = document.getElementById('status');
+            stack.innerHTML = '';
+            status.textContent = "Simulation running...";
+            status.style.color = "var(--primary)";
+            
+            const result = await trace(n);
+            
+            status.textContent = `Simulation Finished. Result: ${result}`;
+            status.style.color = "var(--accent)";
+        }
+
+        async function trace(n) {
+            const stack = document.getElementById('stack');
+            const item = document.createElement('div');
+            item.className = 'stack-item';
+            item.textContent = `factorial(${n})`;
+            stack.appendChild(item);
+            
+            await new Promise(r => setTimeout(r, 600));
+
+            let res;
+            if(n <= 1) {
+                res = 1;
+                item.style.background = 'var(--accent)';
+                item.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.3)';
+            } else {
+                res = n * await trace(n - 1);
+                item.style.background = 'var(--accent)';
+                item.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.3)';
+                item.textContent = `f(${n}) returned ${res}`;
+            }
+
+            await new Promise(r => setTimeout(r, 600));
+            item.style.opacity = '0';
+            item.style.transform = 'scale(0.9)';
+            setTimeout(() => item.remove(), 400);
+            return res;
+        }
+
+        function setLang(l, b) {
+            document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
+            b.classList.add('active');
+            const c = l === 'cpp' ? `int factorial(int n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n}` : `def factorial(n):\n    if n <= 1: return 1\n    return n * factorial(n - 1)`;
+            document.getElementById('code').textContent = c;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Lab | AlgoVisual Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --bg-light: #f8fafc;
+            --text-light: #0f172a;
+            --bg-dark: #020617;
+            --text-dark: #f1f5f9;
+            --card-light: #ffffff;
+            --card-dark: #0f172a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-light); transition: var(--transition); overflow-x: hidden; }
+        body.dark-mode { background: var(--bg-dark); color: var(--text-dark); }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Navbar (Same as Front Page) --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark-mode .navbar { background: rgba(2, 6, 23, 0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        /* --- Hero Section --- */
+        .hero { padding: 140px 8% 40px; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 10px; }
+        .hero span { color: var(--primary); }
+
+        /* --- Lab Workspace --- */
+        .lab-container { max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; }
+
+        .visualizer-box {
+            background: var(--card-light); border-radius: 30px; padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .dark-mode .visualizer-box { background: var(--card-dark); border-color: rgba(255,255,255,0.05); }
+
+        /* --- Queue Pipe Design --- */
+        .queue-wrapper {
+            width: 100%; height: 120px; border: 4px solid var(--primary);
+            border-left: none; border-right: none; position: relative;
+            display: flex; align-items: center; padding: 0 20px; gap: 15px;
+            background: rgba(99, 102, 241, 0.05); margin-bottom: 40px;
+            overflow: hidden; border-radius: 10px;
+        }
+
+        .queue-node {
+            min-width: 70px; height: 70px; background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; border-radius: 15px; font-size: 1.2rem;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 15px var(--primary-glow);
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .node-label { position: absolute; bottom: -30px; font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+
+        /* --- Controls --- */
+        .control-group { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+        input {
+            padding: 14px; border-radius: 12px; border: 2px solid rgba(0,0,0,0.05);
+            background: rgba(0,0,0,0.02); color: inherit; font-weight: 600; outline: none; text-align: center;
+        }
+        .dark-mode input { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+        
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button {
+            padding: 12px; border-radius: 12px; border: none; font-weight: 800;
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-enq { background: var(--primary); color: white; }
+        .btn-deq { background: #ef4444; color: white; }
+        .btn-circ { background: #f59e0b; color: white; grid-column: span 2; }
+        button:hover { transform: translateY(-3px); opacity: 0.9; }
+
+        /* --- Code & Multi-Language --- */
+        .code-explorer { background: var(--card-light); border-radius: 30px; padding: 30px; border: 1px solid rgba(0,0,0,0.05); height: fit-content; }
+        .dark-mode .code-explorer { background: var(--card-dark); border-color: rgba(255,255,255,0.05); }
+        
+        select {
+            width: 100%; padding: 12px; border-radius: 12px; margin-bottom: 20px;
+            background: var(--primary); color: white; font-weight: 700; border: none; outline: none;
+        }
+
+        /* --- Footer (Same as Front Page) --- */
+        footer { background: #020617; color: #94a3b8; padding: 80px 8% 30px; margin-top: 60px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; }
+        .footer-col h4 { color: white; margin-bottom: 25px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; margin-top: 40px; display: flex; justify-content: space-between; }
+
+        @media (max-width: 850px) {
+            .lab-container { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">⚡ ALGOVISUAL</a>
+        <button onclick="document.body.classList.toggle('dark-mode')" style="cursor:pointer; background:var(--primary); color:white; border:none; padding:8px 18px; border-radius:30px; font-weight:700;">🌗 Theme</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Queue <span>Laboratory</span></h1>
+        <p>FIFO (First-In, First-Out) visualization with dynamic enqueue and dequeue operations.</p>
+    </header>
+
+    <main class="lab-container">
+        <div class="visualizer-box">
+            <div id="status" style="margin-bottom: 20px; font-weight: 700; color: var(--primary);">Ready to Process</div>
+            <div class="queue-wrapper" id="queue-display"></div>
+            
+            <div class="control-group">
+                <input type="number" id="queue-input" placeholder="Value (e.g. 42)">
+                <div class="btn-grid">
+                    <button class="btn-enq" onclick="enqueue()">Enqueue (Add)</button>
+                    <button class="btn-deq" onclick="dequeue()">Dequeue (Remove)</button>
+                    <button class="btn-circ" onclick="circularMode()">Shuffle Queue</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-explorer">
+            <h3 style="margin-bottom: 15px;">Language Selection</h3>
+            <select id="langSelect" onchange="updateCode()">
+                <option value="cpp">C++ (STL Queue)</option>
+                <option value="py">Python (Collections.deque)</option>
+                <option value="java">Java (Queue Interface)</option>
+                <option value="js">JavaScript (Array Shift)</option>
+            </select>
+            <pre><code id="code-box" class="language-cpp">
+// Code will load here...
+            </code></pre>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 20px; color:white;">⚡ ALGOVISUAL</div>
+                <p>The interactive laboratory for mastering Data Structures. Built with precision for students.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Sitemap</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#">Stack Lab</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Learning</h4>
+                <ul>
+                    <li><a href="#">Algorithms</a></li>
+                    <li><a href="#">Roadmap</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Social</h4>
+                <ul>
+                    <li><a href="#">GitHub</a></li>
+                    <li><a href="#">LinkedIn</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual Studio • Crafted by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script>
+        let queue = [12, 56];
+        const MAX = 6;
+        const display = document.getElementById('queue-display');
+        const status = document.getElementById('status');
+        const input = document.getElementById('queue-input');
+
+        function enqueue() {
+            if(queue.length >= MAX) {
+                updateStatus("Queue Overflow! Pipe is full.", "#ef4444");
+                return;
+            }
+            let val = input.value || Math.floor(Math.random() * 99);
+            queue.push(val);
+            render();
+            updateStatus(`Enqueued ${val} at REAR`, "var(--primary)");
+            input.value = '';
+        }
+
+        function dequeue() {
+            if(queue.length === 0) {
+                updateStatus("Queue Underflow! Nothing to remove.", "#ef4444");
+                return;
+            }
+            let val = queue.shift();
+            // Animation for dequeue
+            const firstNode = display.querySelector('.queue-node');
+            firstNode.style.transform = "translateX(200px)";
+            firstNode.style.opacity = "0";
+            
+            setTimeout(() => {
+                render();
+                updateStatus(`Dequeued ${val} from FRONT`, "#ef4444");
+            }, 300);
+        }
+
+        function circularMode() {
+            if(queue.length < 2) return;
+            queue.sort(() => Math.random() - 0.5);
+            render();
+            updateStatus("Queue elements shuffled!", "#f59e0b");
+        }
+
+        function render() {
+            display.innerHTML = '';
+            queue.forEach((val, i) => {
+                const node = document.createElement('div');
+                node.className = 'queue-node';
+                node.innerText = val;
+                
+                if(i === 0) node.innerHTML += '<div class="node-label" style="top:-25px">Front</div>';
+                if(i === queue.length - 1) node.innerHTML += '<div class="node-label" style="bottom:-25px">Rear</div>';
+                
+                display.appendChild(node);
+            });
+        }
+
+        function updateStatus(msg, color) {
+            status.innerText = msg;
+            status.style.color = color;
+        }
+
+        const codeSamples = {
+            cpp: `#include <queue>\nstd::queue<int> q;\nq.push(val); // Enqueue\nq.pop(); // Dequeue\nint f = q.front();`,
+            py: `from collections import deque\nq = deque()\nq.append(val) # Enqueue\nq.popleft() # Dequeue\nf = q[0] # Front`,
+            java: `Queue<Integer> q = new LinkedList<>();\nq.add(val); // Enqueue\nq.remove(); // Dequeue\nint f = q.peek();`,
+            js: `let q = [];\nq.push(val); // Enqueue\nlet f = q.shift(); // Dequeue`
+        };
+
+        function updateCode() {
+            const lang = document.getElementById('langSelect').value;
+            const codeBox = document.getElementById('code-box');
+            codeBox.textContent = codeSamples[lang];
+            Prism.highlightElement(codeBox);
+        }
+
+        updateCode();
+        render();
+    </script>
+</body>
+</html>

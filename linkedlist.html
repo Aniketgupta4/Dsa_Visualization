@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linked List Lab | AlgoVisual Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --bg-light: #f8fafc;
+            --text-light: #0f172a;
+            --bg-dark: #020617;
+            --text-dark: #f1f5f9;
+            --card-light: #ffffff;
+            --card-dark: #0f172a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-light); transition: var(--transition); overflow-x: hidden; }
+        body.dark-mode { background: var(--bg-dark); color: var(--text-dark); }
+
+        /* --- Global Navbar --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark-mode .navbar { background: rgba(2, 6, 23, 0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        /* --- Hero --- */
+        .hero { padding: 140px 8% 40px; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 10px; }
+        .hero span { color: var(--primary); }
+
+        /* --- Lab Canvas --- */
+        .lab-container { max-width: 1200px; margin: 0 auto; padding: 0 20px 80px; }
+        .visualizer-box {
+            background: var(--card-light); border-radius: 30px; padding: 50px 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05);
+            text-align: center; overflow-x: auto;
+        }
+        .dark-mode .visualizer-box { background: var(--card-dark); border-color: rgba(255,255,255,0.05); }
+
+        /* --- Node Styling --- */
+        .list-canvas {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 200px; padding: 40px; gap: 0; flex-wrap: nowrap;
+        }
+        .node-wrapper { display: flex; align-items: center; }
+        .node {
+            width: 80px; height: 80px; background: var(--primary); color: white;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 800; border-radius: 18px; position: relative;
+            box-shadow: 0 8px 20px var(--primary-glow); z-index: 2;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .node-data { font-size: 1.2rem; }
+        .node-next { font-size: 0.6rem; opacity: 0.7; border-top: 1px solid rgba(255,255,255,0.3); width: 100%; margin-top: 5px; padding-top: 5px; }
+        
+        .arrow {
+            width: 50px; height: 4px; background: #94a3b8; position: relative;
+            margin: 0 -5px; z-index: 1;
+        }
+        .arrow::after {
+            content: '▶'; position: absolute; right: -8px; top: -10px; color: #94a3b8; font-size: 1.2rem;
+        }
+        .doubly .arrow::before {
+            content: '◀'; position: absolute; left: -8px; top: -10px; color: #94a3b8; font-size: 1.2rem;
+        }
+
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* --- Controls --- */
+        .mode-switcher { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        .mode-btn { padding: 10px 20px; border-radius: 30px; border: 2px solid var(--primary); background: transparent; color: var(--primary); font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .mode-btn.active { background: var(--primary); color: white; }
+
+        .control-panel { 
+            display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap;
+        }
+        input { padding: 12px 20px; border-radius: 12px; border: 2px solid rgba(0,0,0,0.1); width: 150px; outline: none; }
+        .btn { padding: 12px 24px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; color: white; }
+        .btn-insert { background: var(--accent); }
+        .btn-delete { background: #ef4444; }
+
+        /* --- Code Area --- */
+        .code-explorer { margin-top: 60px; }
+        select { padding: 12px; border-radius: 12px; width: 200px; margin-bottom: 20px; background: var(--card-light); color: inherit; font-weight: 700; }
+        .dark-mode select { background: var(--card-dark); }
+
+        /* --- Footer --- */
+        footer { background: #020617; color: #94a3b8; padding: 80px 8% 30px; margin-top: 80px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; }
+        .footer-col h4 { color: white; margin-bottom: 25px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; margin-top: 50px; display: flex; justify-content: space-between; }
+    
+        .logo{
+            text-decoration: none;
+        }
+    
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">⚡ ALGOVISUAL</a>
+        <button onclick="document.body.classList.toggle('dark-mode')" style="cursor:pointer; background:var(--primary); color:white; border:none; padding:8px 18px; border-radius:30px; font-weight:700;">🌗 Theme</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Linked List <span>Laboratory</span></h1>
+        <p>Dynamic memory allocation and pointer logic visualized across different list types.</p>
+    </header>
+
+    <main class="lab-container">
+        <div class="visualizer-box">
+            <div class="mode-switcher">
+                <button class="mode-btn active" onclick="setMode('singly', this)">Singly</button>
+                <button class="mode-btn" onclick="setMode('doubly', this)">Doubly</button>
+                <button class="mode-btn" onclick="setMode('circular', this)">Circular</button>
+            </div>
+
+            <div id="status" style="color: var(--primary); font-weight: 700; margin-bottom: 20px;">Lab Ready</div>
+
+            <div class="list-canvas" id="canvas"></div>
+
+            <div class="control-panel">
+                <input type="number" id="node-val" placeholder="Value">
+                <button class="btn btn-insert" onclick="insert()">Insert at Tail</button>
+                <button class="btn btn-delete" onclick="remove()">Delete Tail</button>
+            </div>
+        </div>
+
+        <div class="code-explorer">
+            <h2>Implementation Logic</h2>
+            <select id="langSelect" onchange="updateCode()">
+                <option value="cpp">C++ (Class Based)</option>
+                <option value="py">Python (OOP)</option>
+                <option value="java">Java (Node Ref)</option>
+                <option value="c">C (Pointers)</option>
+            </select>
+            <pre><code id="code-box" class="language-cpp"></code></pre>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 20px; color:white;">⚡ ALGOVISUAL</div>
+                <p>Mastering pointers and memory one node at a time.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Nodes</h4>
+                <ul><li>Singly</li><li>Doubly</li><li>Circular</li></ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul><li>About</li><li>Blog</li><li>Contact</li></ul>
+            </div>
+            <div class="footer-col">
+                <h4>Social</h4>
+                <ul><li>GitHub</li><li>LinkedIn</li></ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual Studio • Developed by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script>
+        let list = [10, 20, 30];
+        let currentMode = 'singly';
+        const canvas = document.getElementById('canvas');
+
+        function setMode(m, btn) {
+            currentMode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            render();
+            document.getElementById('status').innerText = `${m.toUpperCase()} Linked List Mode Active`;
+        }
+
+        function render() {
+            canvas.className = `list-canvas ${currentMode}`;
+            canvas.innerHTML = '';
+            list.forEach((val, i) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'node-wrapper';
+                
+                let nextPointer = (i === list.length - 1) ? (currentMode === 'circular' ? 'HEAD' : 'NULL') : 'NEXT';
+                
+                wrapper.innerHTML = `
+                    <div class="node">
+                        <div class="node-data">${val}</div>
+                        <div class="node-next">${nextPointer}</div>
+                    </div>
+                `;
+
+                if(i < list.length - 1) {
+                    wrapper.innerHTML += '<div class="arrow"></div>';
+                } else if(currentMode === 'circular' && list.length > 0) {
+                    // Visual hack for circular connection
+                    wrapper.innerHTML += '<div class="arrow" style="width:30px; border-top: 2px dashed #94a3b8; background:transparent;"></div>';
+                }
+
+                canvas.appendChild(wrapper);
+            });
+        }
+
+        function insert() {
+            let v = document.getElementById('node-val').value || Math.floor(Math.random()*100);
+            list.push(v);
+            render();
+            document.getElementById('node-val').value = '';
+        }
+
+        function remove() {
+            list.pop();
+            render();
+        }
+
+        const codeSamples = {
+            cpp: `class Node {\n  int data;\n  Node* next;\n};\n\nvoid insert(Node* &head, int v) {\n  Node* n = new Node(v);\n  n->next = head;\n  head = n;\n}`,
+            py: `class Node:\n    def __init__(self, val):\n        self.data = val\n        self.next = None\n\ndef insert(head, val):\n    new_node = Node(val)\n    new_node.next = head\n    return new_node`,
+            java: `class Node {\n    int data;\n    Node next;\n    Node(int d) { data = d; }\n}`,
+            c: `struct Node {\n    int data;\n    struct Node* next;\n};\n\nvoid push(struct Node** head, int val) {\n    struct Node* n = malloc(sizeof(struct Node));\n    n->data = val;\n    n->next = *head;\n    *head = n;\n}`
+        };
+
+        function updateCode() {
+            const lang = document.getElementById('langSelect').value;
+            const box = document.getElementById('code-box');
+            box.textContent = codeSamples[lang];
+            Prism.highlightElement(box);
+        }
+
+        updateCode();
+        render();
+    </script>
+</body>
+</html>

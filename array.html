@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Array Lab | AlgoVisual Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --bg-light: #f8fafc;
+            --text-light: #0f172a;
+            --bg-dark: #020617;
+            --text-dark: #f1f5f9;
+            --card-light: #ffffff;
+            --card-dark: #0f172a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-light); transition: var(--transition); overflow-x: hidden; }
+        body.dark-mode { background: var(--bg-dark); color: var(--text-dark); }
+
+        /* --- Global Navbar (Front Page Style) --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark-mode .navbar { background: rgba(2, 6, 23, 0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        /* --- Hero --- */
+        .hero { padding: 140px 8% 40px; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 10px; }
+        .hero span { color: var(--primary); }
+
+        /* --- Lab Canvas --- */
+        .lab-container { max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; }
+        .visualizer-box {
+            background: var(--card-light); border-radius: 30px; padding: 50px 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05);
+            text-align: center; position: relative;
+        }
+        .dark-mode .visualizer-box { background: var(--card-dark); border-color: rgba(255,255,255,0.05); }
+
+        .array-canvas {
+            display: flex; justify-content: center; align-items: flex-end;
+            min-height: 160px; gap: 12px; margin-bottom: 40px;
+        }
+
+        .node {
+            width: 65px; height: 65px; background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 800; border-radius: 16px;
+            box-shadow: 0 8px 20px var(--primary-glow); transition: 0.4s;
+            position: relative;
+        }
+        .node.searching { background: #f59e0b; transform: scale(1.2); }
+        .node.found { background: var(--accent); transform: scale(1.1); }
+        .idx { position: absolute; bottom: -30px; font-size: 0.8rem; font-weight: 700; opacity: 0.5; color: var(--text-light); }
+        .dark-mode .idx { color: var(--text-dark); }
+
+        /* --- Controls --- */
+        .control-panel { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 15px; background: rgba(0,0,0,0.02); padding: 30px; border-radius: 20px;
+        }
+        .dark-mode .control-panel { background: rgba(255,255,255,0.02); }
+        input {
+            padding: 12px 18px; border-radius: 12px; border: 2px solid rgba(0,0,0,0.05);
+            outline: none; font-weight: 600; font-size: 0.9rem;
+        }
+        button {
+            padding: 12px; border-radius: 12px; border: none; font-weight: 800;
+            cursor: pointer; transition: 0.3s; font-size: 0.9rem;
+        }
+        .b-primary { background: var(--primary); color: white; }
+        .b-accent { background: var(--accent); color: white; }
+        .b-danger { background: #ef4444; color: white; }
+        button:hover { transform: translateY(-3px); opacity: 0.9; }
+
+        /* --- Code Explorer --- */
+        .code-explorer { margin-top: 60px; }
+        .lang-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { background: #e2e8f0; color: #475569; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .code-window { border-radius: 16px; overflow: hidden; display: none; }
+        .code-window.active { display: block; }
+
+        /* --- Professional Footer --- */
+        footer { background: #020617; color: #94a3b8; padding: 80px 8% 30px; margin-top: 80px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; }
+        .footer-col h4 { color: white; margin-bottom: 25px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; margin-top: 50px; display: flex; justify-content: space-between; }
+    
+          .logo{
+            text-decoration: none;
+          }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">⚡ ALGOVISUAL</a>
+        <button onclick="document.body.classList.toggle('dark-mode')" style="cursor:pointer; background:var(--primary); color:white; border:none; padding:8px 16px; border-radius:30px; font-weight:700;">🌗 Theme</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Array <span>Master Lab</span></h1>
+        <p>Perform real-time operations and visualize how data moves in memory.</p>
+    </header>
+
+    
+
+    <div class="lab-container">
+        <div class="visualizer-box">
+            <h4 id="status" style="margin-bottom: 20px; color: var(--primary);">System Online</h4>
+            <div class="array-canvas" id="canvas"></div>
+
+            <div class="control-panel">
+                <input type="number" id="val" placeholder="Value">
+                <input type="number" id="idx" placeholder="Index">
+                <button class="b-primary" onclick="insert()">Insert</button>
+                <button class="b-danger" onclick="remove()">Delete</button>
+                <button class="b-accent" onclick="search()">Search</button>
+                <button style="background:#64748b; color:white;" onclick="randomize()">Randomize</button>
+                <button style="background:#000; color:white;" onclick="clearArr()">Clear</button>
+            </div>
+        </div>
+
+        <div class="code-explorer">
+            <h2 style="margin-bottom: 20px;">Multilingual Implementation</h2>
+            <div class="lang-tabs">
+                <button class="tab-btn active" onclick="showLang('cpp')">C++</button>
+                <button class="tab-btn" onclick="showLang('py')">Python</button>
+                <button class="tab-btn" onclick="showLang('java')">Java</button>
+                <button class="tab-btn" onclick="showLang('c')">C</button>
+                <button class="tab-btn" onclick="showLang('js')">JS</button>
+                <button class="tab-btn" onclick="showLang('cs')">C#</button>
+                <button class="tab-btn" onclick="showLang('swift')">Swift</button>
+            </div>
+
+            <div id="cpp" class="code-window active"><pre><code class="language-cpp">vector&lt;int&gt; arr = {1, 2, 3};
+arr.insert(arr.begin() + index, value);</code></pre></div>
+            <div id="py" class="code-window"><pre><code class="language-python">arr = [1, 2, 3]
+arr.insert(index, value)</code></pre></div>
+            <div id="java" class="code-window"><pre><code class="language-java">ArrayList&lt;Integer&gt; arr = new ArrayList&lt;&gt;();
+arr.add(index, value);</code></pre></div>
+            <div id="c" class="code-window"><pre><code class="language-c">// Manual Shifting Required
+for(int i=size; i>index; i--) arr[i] = arr[i-1];
+arr[index] = value;</code></pre></div>
+            <div id="js" class="code-window"><pre><code class="language-javascript">arr.splice(index, 0, value);</code></pre></div>
+            <div id="cs" class="code-window"><pre><code class="language-csharp">list.Insert(index, value);</code></pre></div>
+            <div id="swift" class="code-window"><pre><code class="language-swift">arr.insert(value, at: index)</code></pre></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 20px; color:white;">⚡ ALGOVISUAL</div>
+                <p>Visualizing complex logic into simple animations. The #1 lab for computer science students.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Sitemap</h4>
+                <ul><li>Home</li><li>Roadmap</li><li>Big O</li></ul>
+            </div>
+            <div class="footer-col">
+                <h4>Socials</h4>
+                <ul><li>LinkedIn</li><li>GitHub</li><li>Discord</li></ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul><li>Privacy</li><li>Terms</li><li>Contact</li></ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual. Developed by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script>
+        let arr = [10, 20, 30, 40];
+        const canvas = document.getElementById('canvas');
+
+        function render() {
+            canvas.innerHTML = '';
+            arr.forEach((v, i) => {
+                canvas.innerHTML += `
+                    <div class="node" id="node-${i}">
+                        ${v}
+                        <div class="idx">idx ${i}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function insert() {
+            let v = document.getElementById('val').value;
+            let i = parseInt(document.getElementById('idx').value);
+            if(v=="" || isNaN(i) || i < 0 || i > arr.length) return alert("Invalid Input");
+            arr.splice(i, 0, v);
+            render();
+            msg(`Value ${v} inserted at ${i}`);
+        }
+
+        function remove() {
+            let i = parseInt(document.getElementById('idx').value);
+            if(isNaN(i) || i < 0 || i >= arr.length) return alert("Invalid Index");
+            let del = arr.splice(i, 1);
+            render();
+            msg(`Deleted ${del} from index ${i}`, "#ef4444");
+        }
+
+        async function search() {
+            let v = document.getElementById('val').value;
+            if(v=="") return alert("Enter value to search");
+            msg("Starting Linear Search...", "#f59e0b");
+            for(let i=0; i<arr.length; i++) {
+                let el = document.getElementById(`node-${i}`);
+                el.classList.add('searching');
+                await new Promise(r => setTimeout(r, 600));
+                if(arr[i] == v) {
+                    el.classList.replace('searching', 'found');
+                    msg(`Element found at index ${i}!`, "#10b981");
+                    return;
+                }
+                el.classList.remove('searching');
+            }
+            msg("Element not found in array", "#ef4444");
+        }
+
+        function clearArr() { arr = []; render(); msg("Array Cleared"); }
+        function randomize() { arr = Array.from({length: 5}, () => Math.floor(Math.random() * 100)); render(); msg("Randomized Array"); }
+        function msg(t, c="var(--primary)") { document.getElementById('status').innerText = t; document.getElementById('status').style.color = c; }
+        
+        function showLang(id) {
+            document.querySelectorAll('.code-window').forEach(w => w.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        render();
+    </script>
+</body>
+</html>

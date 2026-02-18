@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoVisual | Professional DSA Visualization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --bg-light: #f8fafc;
+            --text-light: #0f172a;
+            --bg-dark: #020617;
+            --text-dark: #f1f5f9;
+            --card-light: #ffffff;
+            --card-dark: #0f172a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        
+        body { background: var(--bg-light); color: var(--text-light); transition: var(--transition); overflow-x: hidden; }
+        body.dark-mode { background: var(--bg-dark); color: var(--text-dark); }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Navbar --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark-mode .navbar { background: rgba(2, 6, 23, 0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { font-weight: 600; font-size: 0.9rem; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* --- Mobile Hamburger --- */
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; z-index: 2100; }
+        .hamburger span { width: 25px; height: 3px; background: var(--text-light); border-radius: 2px; transition: 0.3s; }
+        .dark-mode .hamburger span { background: var(--text-dark); }
+
+        /* --- Hero Section --- */
+        .hero { padding: 180px 8% 40px; text-align: center; }
+        .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.1; margin-bottom: 20px; font-weight: 800; }
+        .hero span { background: linear-gradient(to right, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* --- NEW: Effective FAANG Section --- */
+        .trust-section {
+            padding: 60px 8%;
+            text-align: center;
+        }
+        .trust-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            opacity: 0.6;
+        }
+        .company-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+        .company-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #94a3b8;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .company-name:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 10px var(--primary-glow));
+        }
+
+        /* --- Image Showcase (Marquee) --- */
+        .visual-showcase {
+            padding: 20px 0;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .marquee {
+            display: flex; gap: 30px;
+            animation: scroll 25s linear infinite;
+            width: max-content;
+        }
+        .marquee img {
+            height: 220px; width: 350px; object-fit: cover;
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid white;
+        }
+        .dark-mode .marquee img { border: 4px solid #1e293b; }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-50% - 15px)); }
+        }
+
+        /* --- DSA Grid --- */
+        .section-title { text-align: center; padding: 100px 8% 40px; }
+        .grid-container { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; padding: 0 8% 100px; 
+        }
+        .card { 
+            background: var(--card-light); padding: 40px; border-radius: 24px; 
+            border: 1px solid rgba(0,0,0,0.05); transition: var(--transition);
+        }
+        .dark-mode .card { background: var(--card-dark); border-color: rgba(255,255,255,0.05); }
+        .card:hover { transform: translateY(-12px); box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1); border-color: var(--primary); }
+        .card h3 { font-size: 1.4rem; margin-bottom: 10px; }
+
+        /* --- Footer --- */
+        footer { background: #020617; color: #94a3b8; padding: 80px 8% 30px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; margin-bottom: 60px; }
+        .footer-col h4 { color: white; margin-bottom: 25px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a:hover { color: var(--primary); padding-left: 5px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; display: flex; justify-content: space-between; }
+
+        /* --- Mobile --- */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links {
+                position: fixed; top: 0; right: -100%; height: 100vh; width: 75%;
+                background: var(--bg-light); flex-direction: column; justify-content: center;
+                transition: 0.4s; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            }
+            .dark-mode .nav-links { background: var(--bg-dark); }
+            .nav-links.active { right: 0; }
+            .company-row { gap: 30px; }
+            .company-name { font-size: 1.2rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .footer-col:first-child { grid-column: span 2; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">⚡ ALGOVISUAL</div>
+        <div class="hamburger" id="menuBtn">
+            <span></span><span></span><span></span>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="#visuals">Visualizers</a>
+            <a href="./fang.html">FANG Roadmaps</a>
+            <a href="./complexity.html">Complexity</a>
+            <button onclick="toggleMode()" style="cursor:pointer; background:var(--primary); color:white; border:none; padding:10px 22px; border-radius:30px; font-weight:700;">🌗 Theme</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Master Algorithms <br> <span>Visualized for FANG.</span></h1>
+        <p style="opacity: 0.7; max-width: 600px; margin: 20px auto;">Don't just learn. See how logic moves. Optimized for the modern software engineer.</p>
+    </section>
+
+    <section class="trust-section">
+        <p class="trust-label">Prepare for Careers At</p>
+        <div class="company-row">
+            <span class="company-name">META</span>
+            <span class="company-name">AMAZON</span>
+            <span class="company-name">NETFLIX</span>
+            <span class="company-name">GOOGLE</span>
+            <span class="company-name">APPLE</span>
+        </div>
+    </section>
+
+    <div class="visual-showcase">
+        <div class="marquee">
+            <img src="./a.png" alt="Visual 1">
+            <img src="./b.jpg" alt="Visual 2">
+            <img src="./c.jpg" alt="Visual 3">
+            <img src="./a.png" alt="Visual 1">
+            <img src="./b.jpg" alt="Visual 2">
+            <img src="./c.jpg" alt="Visual 3">
+        </div>
+    </div>
+
+    <div class="section-title" id="visuals">
+        <h2 style="font-size: 2.5rem;">Visualizer Lab</h2>
+        <p style="opacity: 0.6;">8 Modules to build your foundation</p>
+    </div>
+
+    <div class="grid-container">
+        <a href="array.html" class="card"><h3>📊 Array</h3><p>Linear storage and indexing visualization.</p></a>
+        <a href="stack.html" class="card"><h3>📚 Stacks</h3><p>LIFO principle and call stack simulation.</p></a>
+        <a href="queue.html" class="card"><h3>🚦 Queues</h3><p>FIFO logic and buffer management.</p></a>
+        <a href="linkedlist.html" class="card"><h3>🔗 Linked List</h3><p>Dynamic node mapping and pointers.</p></a>
+        <a href="time.html" class="card"><h3>⏳ Complexity</h3><p>Big O and time-space analysis.</p></a>
+        <a href="recursion.html" class="card"><h3>🔄 Recursion</h3><p>Branching and base-case visualization.</p></a>
+        <a href="trees.html" class="card"><h3>🌳 Trees</h3><p>Hierarchical data and traversals.</p></a>
+        <a href="graph.html" class="card"><h3>🕸️ Graphs</h3><p>Network nodes and pathfinding.</p></a>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 20px; color:white;">⚡ ALGOVISUAL</div>
+                <p>Leading the way in visual engineering education. From basics to Big-Tech interviews.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#visuals">Visualizers</a></li>
+                    <li><a href="#">Roadmaps</a></li>
+                    <li><a href="#">Cheatsheets</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <ul>
+                    <li><a href="https://www.linkedin.com/in/gupta-aniket5/" target="_blank">LinkedIn</a></li>
+                    <li><a href="#">GitHub</a></li>
+                    <li><a href="#">Discord</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Terms</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual. All rights reserved.</p>
+            <p>Made by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMode() {
+            document.body.classList.toggle("dark-mode");
+        }
+
+        const menuBtn = document.getElementById('menuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const spans = menuBtn.querySelectorAll('span');
+            if(navLinks.classList.contains('active')) {
+                spans[0].style.transform = "rotate(45deg) translate(5px, 6px)";
+                spans[1].style.opacity = "0";
+                spans[2].style.transform = "rotate(-45deg) translate(5px, -6px)";
+            } else {
+                spans[0].style.transform = "none";
+                spans[1].style.opacity = "1";
+                spans[2].style.transform = "none";
+            }
+        });
+    </script>
+</body>
+</html>

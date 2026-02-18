@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tree Lab | AlgoVisual Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --bg-body: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --footer-bg: #ffffff;
+            --border: rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark-mode {
+            --bg-body: #020617;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --card-bg: #0f172a;
+            --footer-bg: #010409;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg-body); 
+            color: var(--text-main); 
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; position: fixed; width: 100%; top: 0; z-index: 2000;
+            background: rgba(var(--bg-body), 0.8); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; letter-spacing: -1px; }
+
+        /* --- Header --- */
+        .header { padding: 140px 8% 40px; text-align: center; }
+        .header h1 { font-size: 3rem; font-weight: 800; }
+        .header span { color: var(--primary); }
+
+        /* --- Visualizer Area --- */
+        .main-content {
+            max-width: 1200px; margin: 0 auto; padding: 0 5% 100px;
+            display: flex; flex-direction: column; gap: 30px; width: 100%;
+        }
+
+        .controls-card {
+            background: var(--card-bg); padding: 25px; border-radius: 24px;
+            display: flex; justify-content: center; gap: 15px; border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+        }
+
+        input {
+            padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--bg-body); color: var(--text-main); font-weight: 600; outline: none;
+        }
+
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 12px 25px;
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--primary-glow); }
+
+        .viz-card {
+            background: var(--card-bg); border-radius: 32px; padding: 20px;
+            border: 1px solid var(--border); position: relative; min-height: 500px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.04);
+        }
+
+        svg { width: 100%; height: 500px; }
+
+        /* --- Code Panel --- */
+        .code-card {
+            background: var(--card-bg); border-radius: 24px; padding: 30px;
+            border: 1px solid var(--border); margin-top: 20px;
+        }
+
+        .tab-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { 
+            padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border);
+            background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 600;
+        }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        pre {
+            background: #010409; color: #79c0ff; padding: 25px;
+            border-radius: 18px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem; line-height: 1.6; overflow-x: auto;
+        }
+
+        /* --- PREMIUM FOOTER --- */
+        footer { background: var(--footer-bg); border-top: 1px solid var(--border); padding: 80px 8% 40px; margin-top: auto; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; margin-bottom: 60px; }
+        .footer-col h4 { color: var(--text-main); margin-bottom: 25px; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; }
+        .footer-col p { color: var(--text-muted); line-height: 1.6; font-size: 0.9rem; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .footer-col a:hover { color: var(--primary); padding-left: 5px; }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); }
+        .footer-bottom b { color: var(--text-main); }
+
+        @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr; } .main-content { padding: 0 5% 50px; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="./index.html" class="logo">⚡ ALGOVISUAL</a>
+        <button class="btn" onclick="toggleTheme()" style="padding: 8px 18px;">🌗 Toggle</button>
+    </nav>
+
+    <header class="header">
+        <h1>BST <span>Visual Lab</span></h1>
+        <p style="color: var(--text-muted); margin-top: 10px;">Insert, search, and delete nodes to see Binary Search Tree balancing.</p>
+    </header>
+
+    <div class="main-content">
+        <div class="controls-card">
+            <input type="number" id="nodeValue" placeholder="Node Value">
+            <button class="btn" onclick="insertNode()">Insert Node</button>
+            <button class="btn btn-outline" onclick="deleteNode()">Delete Node</button>
+        </div>
+
+        <div class="viz-card">
+            <svg id="treeSvg"></svg>
+        </div>
+
+        <div class="code-card">
+            <div class="tab-group" id="tabGroup">
+                <button class="tab active" onclick="changeCode('cpp', this)">C++</button>
+                <button class="tab" onclick="changeCode('java', this)">Java</button>
+                <button class="tab" onclick="changeCode('python', this)">Python</button>
+                <button class="tab" onclick="changeCode('js', this)">JavaScript</button>
+            </div>
+            <pre id="codeBlock"></pre>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 20px;">⚡ ALGOVISUAL</div>
+                <p>Leading the way in visual engineering education. From basics to Big-Tech interviews. Don't just learn, see how logic moves.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#">Sorting</a></li>
+                    <li><a href="#">Recursion</a></li>
+                    <li><a href="#">Linked List</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Social</h4>
+                <ul>
+                    <li><a href="https://linkedin.com/in/gupta-aniket5/" target="_blank">LinkedIn</a></li>
+                    <li><a href="#">GitHub</a></li>
+                    <li><a href="#">Discord</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Use</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AlgoVisual Studio. All rights reserved.</p>
+            <p>Made by <b>Aniket Gupta</b></p>
+        </div>
+    </footer>
+
+    <script>
+        // --- BST Logic ---
+        class TreeNode {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+            }
+        }
+
+        class BST {
+            constructor() { this.root = null; }
+            insert(val) { this.root = this._ins(this.root, val); drawTree(); }
+            _ins(node, val) {
+                if (!node) return new TreeNode(val);
+                if (val < node.value) node.left = this._ins(node.left, val);
+                else node.right = this._ins(node.right, val);
+                return node;
+            }
+            delete(val) { this.root = this._del(this.root, val); drawTree(); }
+            _del(node, val) {
+                if (!node) return null;
+                if (val < node.value) node.left = this._del(node.left, val);
+                else if (val > node.value) node.right = this._del(node.right, val);
+                else {
+                    if (!node.left) return node.right;
+                    if (!node.right) return node.left;
+                    let min = this._min(node.right);
+                    node.value = min.value;
+                    node.right = this._del(node.right, min.value);
+                }
+                return node;
+            }
+            _min(node) { while (node.left) node = node.left; return node; }
+        }
+
+        const bst = new BST();
+        const svg = document.getElementById("treeSvg");
+
+        function insertNode() {
+            const v = document.getElementById("nodeValue").value;
+            if(v) { bst.insert(parseInt(v)); document.getElementById("nodeValue").value = ""; }
+        }
+
+        function deleteNode() {
+            const v = document.getElementById("nodeValue").value;
+            if(v) { bst.delete(parseInt(v)); document.getElementById("nodeValue").value = ""; }
+        }
+
+        function drawTree() {
+            svg.innerHTML = "";
+            if (bst.root) {
+                const width = svg.clientWidth || 800;
+                drawNode(bst.root, width/2, 60, width/4, null);
+            }
+        }
+
+        function drawNode(node, x, y, spacing, pX) {
+            if (!node) return;
+            if (pX !== null) {
+                const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                l.setAttribute("x1", pX); l.setAttribute("y1", y - 60);
+                l.setAttribute("x2", x); l.setAttribute("y2", y);
+                l.setAttribute("stroke", "var(--primary)"); l.setAttribute("stroke-width", "2");
+                svg.appendChild(l);
+            }
+
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 22);
+            c.setAttribute("fill", "var(--card-bg)"); c.setAttribute("stroke", "var(--primary)");
+            c.setAttribute("stroke-width", "3");
+            svg.appendChild(c);
+
+            const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            t.setAttribute("x", x); t.setAttribute("y", y + 6);
+            t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "var(--text-main)");
+            t.setAttribute("font-weight", "800"); t.textContent = node.value;
+            svg.appendChild(t);
+
+            drawNode(node.left, x - spacing, y + 70, spacing/2, x);
+            drawNode(node.right, x + spacing, y + 70, spacing/2, x);
+        }
+
+        // --- Theme & Code ---
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+
+        const examples = {
+            cpp: `struct Node {\n    int data;\n    Node *left, *right;\n};`,
+            java: `class Node {\n    int data;\n    Node left, right;\n}`,
+            python: `class Node:\n    def __init__(self, data):\n        self.data = data\n        self.left = None\n        self.right = None`,
+            js: `class Node {\n    constructor(data) {\n        this.data = data;\n        this.left = this.right = null;\n    }\n}`
+        };
+
+        function changeCode(lang, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById("codeBlock").textContent = examples[lang];
+        }
+
+        changeCode('cpp', document.querySelector('.tab'));
+        window.addEventListener('resize', drawTree);
+    </script>
+</body>
+</html>
